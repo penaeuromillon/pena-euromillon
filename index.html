@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peña Euromillón</title>
+<meta name="theme-color" content="#1d3fb8">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Peña Euromillón">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: alegre y clara, como un boleto de la suerte compartido entre amigos
+   IDEA: el resguardo de la peña: bote grande, combinación, y sorteos como recibos
+   PICTURE: tarjeta azul con rayos y anillo de estrellas, igual que el icono
+   COLOUR and TYPE: azul europeo, oro, blanco; Outfit
+   LAYOUT: una columna para móvil; dos columnas en pantallas anchas */
+:root{color-scheme:light dark;
+  --bg:light-dark(#eef1f8,#0b1024);--card:light-dark(#ffffff,#141b36);--ink:light-dark(#121a33,#eef1fb);
+  --muted:light-dark(#66708a,#9aa5c4);--line:light-dark(#e3e7f1,#232c4f);
+  --blue:#1d3fb8;--blue2:#0e1c5c;--gold:#f5b72e;--gold2:#d9860f;--green:light-dark(#11865a,#43d39a);--red:light-dark(#c2412f,#ff8a78);
+  --soft:light-dark(#f3f5fb,#1a2244)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1080px;margin:0 auto;padding:14px 14px 48px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* HERO */
+.hero{position:relative;overflow:hidden;border-radius:26px;color:#fff;padding:22px 20px 20px;
+  background:radial-gradient(120% 90% at 30% 25%,#3c6fe6 0%,#1d3fb8 45%,#0e1c5c 100%);
+  box-shadow:0 18px 40px -18px rgba(14,28,92,.65)}
+.hero::before{content:"";position:absolute;inset:-40%;background:repeating-conic-gradient(from 0deg at 30% 35%,rgba(255,255,255,.07) 0 11.25deg,transparent 11.25deg 22.5deg);pointer-events:none}
+.ring{position:absolute;right:-110px;top:-120px;width:260px;height:260px;opacity:.6;pointer-events:none}
+@media (min-width:600px){.ring{right:-40px;top:-50px;width:300px;height:300px;opacity:.85}}
+.hero>*{position:relative}
+.hero>.ring{position:absolute}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;opacity:.95}
+.brand svg{width:34px;height:34px;flex:none}
+.hlabel{margin-top:18px;font-size:14px;opacity:.8}
+.big{font-size:clamp(44px,13vw,68px);font-weight:800;line-height:1.02;letter-spacing:-.02em}
+.persocio{display:inline-block;margin-top:8px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);border-radius:99px;padding:3px 12px;font-size:14px}
+.combo{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-top:18px}
+.ball{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:16px;color:#0e1c5c;
+  background:radial-gradient(circle at 35% 30%,#fff 0%,#dfe5f5 60%,#aab6d8 100%);box-shadow:0 4px 8px rgba(0,0,0,.25)}
+.star{width:44px;height:44px;display:grid;place-items:center;font-weight:800;font-size:14px;color:#5a3500;
+  background:linear-gradient(180deg,#ffe98a,#f5b72e 55%,#d9860f);clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);padding-top:4px}
+.gap{width:6px}
+.meter{margin-top:18px}
+.meter .bar{height:10px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden}
+.meter .fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#ffe98a,#f5b72e);transition:width 1s ease}
+.meter .lbl{display:flex;justify-content:space-between;font-size:13px;opacity:.85;margin-top:6px;gap:8px}
+@media (prefers-reduced-motion:reduce){.meter .fill{transition:none}}
+
+/* NEXT DRAW */
+.next{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin-top:12px}
+.next .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(180deg,#ffe98a,#f5b72e);flex:none}
+.next b{display:block;font-size:16px}
+.next span{color:var(--muted);font-size:14px}
+
+.alert{display:none;margin-top:12px;border-radius:16px;padding:12px 14px;background:light-dark(#fff1ee,#3a1712);color:var(--red);border:1px solid light-dark(#f6c9c0,#6b2b22);font-weight:500}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:13px 14px}
+.stat .l{font-size:13px;color:var(--muted)}
+.stat .v{font-size:22px;font-weight:700;margin-top:2px}
+.stat .n{font-size:13px;color:var(--muted)}
+.v.g{color:var(--green)} .v.r{color:var(--red)}
+
+.grid{display:grid;gap:12px;margin-top:12px}
+@media (min-width:860px){.grid{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}.stats{grid-template-columns:repeat(4,minmax(0,1fr))}.wrap{padding:22px 22px 60px}.hero{padding:30px 32px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px}
+.card h2{margin:0 0 10px;font-size:18px;font-weight:700}
+.fig{position:relative;height:210px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{fill:var(--muted);font-size:11px;font-family:inherit}
+.legend{display:flex;gap:14px;font-size:13px;color:var(--muted);margin-top:6px;flex-wrap:wrap}
+.legend i{display:inline-block;width:18px;border-top:3px solid var(--blue);vertical-align:middle;margin-right:6px;border-radius:2px}
+.legend i.d{border-top:2px dashed var(--muted)}
+@media (prefers-color-scheme:dark){.legend i{border-color:#7fa0ff}}
+.acc{width:100%;border-collapse:collapse}
+.acc td{padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.acc td:last-child{text-align:right}
+.acc tr.tot td{border-bottom:none;border-top:2px solid var(--ink);font-weight:800;font-size:17px;padding-top:10px}
+.pos{color:var(--green);font-weight:600}.neg{color:var(--red)}
+.status{font-size:13px;color:var(--muted);margin:10px 0 0}
+
+/* DRAWS */
+.tabs{display:flex;gap:6px;background:var(--soft);padding:4px;border-radius:14px;margin-bottom:10px}
+.tabs button{flex:1;border:0;background:transparent;color:var(--muted);font:inherit;font-size:14px;font-weight:600;padding:10px 6px;border-radius:10px;cursor:pointer;min-height:40px}
+.tabs button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.tabs button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.week{font-size:12px;font-weight:600;color:var(--muted);text-transform:none;margin:14px 2px 6px}
+.draw{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line)}
+.draw:last-child{border-bottom:none}
+.date{text-align:center;line-height:1.1}
+.date .d{font-size:22px;font-weight:800}
+.date .w{font-size:12px;color:var(--muted)}
+.mini{display:flex;flex-wrap:wrap;gap:4px}
+.mini span{width:27px;height:27px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:600;background:var(--soft);color:var(--muted)}
+.mini span.s{border-radius:8px;background:transparent;border:1.5px dashed light-dark(#e2c58a,#6d5a2b);color:var(--muted)}
+.mini span.hit{background:var(--blue);color:#fff}
+.mini span.s.hit{background:linear-gradient(180deg,#ffe98a,#f5b72e);border-color:transparent;color:#5a3500}
+.res{font-size:12px;color:var(--muted);margin-top:4px}
+.res .win{color:var(--green);font-weight:700}
+.res .pend{color:var(--gold2);font-weight:600}
+.money{text-align:right;font-size:14px;line-height:1.3}
+.money .s{color:var(--muted);font-size:13px}
+.empty{color:var(--muted);text-align:center;padding:24px 0}
+.note{font-size:13px;color:var(--muted);margin:12px 2px 0}
+.start{background:var(--soft);border-radius:14px;margin-top:10px;padding:10px 12px;display:flex;justify-content:space-between;gap:10px;font-size:14px}
+@media (max-width:440px){.ball{width:34px;height:34px;font-size:14px}.star{width:38px;height:38px;font-size:12px}.combo{gap:5px}.gap{width:2px}.mini{gap:2px;flex-wrap:nowrap}.mini span{width:22px;height:22px;font-size:11px;flex:none}.draw{grid-template-columns:40px minmax(0,1fr) auto;gap:7px;padding:10px 0}.card{padding:14px 12px}.money{font-size:13px}.date .d{font-size:20px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <section class="hero" aria-label="Bote de la peña">
+    <svg class="ring" viewBox="0 0 200 200" aria-hidden="true"><g id="ringg" fill="#ffd65a"></g></svg>
+    <div class="brand">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="28" cy="30" r="20" fill="#fff"/><text x="28" y="38" text-anchor="middle" font-size="22" font-weight="800" fill="#1d3fb8" font-family="Outfit,Arial">€</text><polygon points="47,32 51,42 62,42 53,48 56,59 47,52 38,59 41,48 32,42 43,42" fill="#f5b72e" stroke="#fff" stroke-width="1.5"/></svg>
+      Peña Euromillón · 22 socios
+    </div>
+    <div class="hlabel">Bote actual</div>
+    <div class="big num" id="saldo">—</div>
+    <div class="persocio num" id="persocio"></div>
+    <div class="combo" id="combo" aria-label="Nuestra combinación"></div>
+    <div class="meter">
+      <div class="bar"><div class="fill" id="fill" style="width:0"></div></div>
+      <div class="lbl"><span id="mleft"></span><span id="mright"></span></div>
+    </div>
+  </section>
+
+  <div class="next" id="next"></div>
+  <div class="alert" id="alert"></div>
+
+  <section class="stats" id="stats"></section>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Cómo va el bote</h2>
+      <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Evolución del saldo"></svg></div>
+      <div class="legend"><span><i></i>Saldo real</span><span><i class="d"></i>Si no toca nada</span></div>
+    </section>
+    <section class="card">
+      <h2>Cuentas claras</h2>
+      <table class="acc" id="acc"></table>
+      <p class="status" id="status"></p>
+    </section>
+  </div>
+
+  <section class="card" style="margin-top:12px">
+    <h2>Sorteo a sorteo</h2>
+    <div class="tabs" id="tabs" role="tablist">
+      <button class="on" data-f="all" role="tab">Todos</button>
+      <button data-f="win" role="tab">Premios</button>
+      <button data-f="pend" role="tab">Pendientes</button>
+    </div>
+    <div id="list"></div>
+    <div class="start" id="start"></div>
+    <p class="note">Cada martes y viernes se descuentan solos los 2,50 € de la apuesta. Los resultados y los premios se comprueban cada sábado. En azul y dorado, los números y estrellas que hemos acertado.</p>
+  </section>
+</div>
+
+<script>
+{
+  const CFG={inicio:"2026-07-23",socios:22,aportacion:10,saldoPrevio:20.18,coste:2.5,numeros:[3,16,25,36,42],estrellas:[2,5],primerSorteo:"2026-07-24"};
+  const HIST={"2026-07-24":[[8,10,30,36,47],[1,4]],"2026-07-28":[[5,7,24,30,49],[10,11]],"2026-07-31":[[10,24,25,31,45],[4,5]],"2026-08-04":[[25,30,34,46,50],[1,12]],"2026-08-07":[[26,29,35,38,47],[1,2]],"2026-08-11":[[3,11,17,46,48],[1,2]],"2026-08-14":[[5,29,39,48,49],[4,8]],"2026-08-18":[[3,9,38,40,50],[6,10]],"2026-08-21":[[10,14,15,19,45],[4,12]],"2026-08-25":[[8,16,30,47,48],[4,9]],"2026-08-28":[[7,14,28,42,45],[6,9]],"2026-09-01":[[2,10,23,37,47],[3,5]],"2026-09-04":[[11,12,19,27,46],[4,12]],"2026-09-08":[[13,17,33,35,39],[7,12]],"2026-09-11":[[1,7,15,39,50],[1,11]],"2026-09-15":[[10,16,18,22,28],[6,10]],"2026-09-18":[[8,17,25,30,44],[2,3]],"2026-09-22":[[13,14,16,44,50],[10,12]],"2026-09-25":[[11,12,15,38,49],[10,12]],"2026-09-29":[[4,7,12,31,44],[8,11]],"2026-10-02":[[7,8,10,22,35],[2,10]],"2026-10-06":[[18,22,32,41,48],[8,10]],"2026-10-09":[[5,20,24,31,45],[5,10]],"2026-10-13":[[21,23,39,44,49],[4,11]],"2026-10-16":[[7,15,16,22,35],[4,6]],"2026-10-20":[[9,15,16,37,43],[7,10]],"2026-10-23":[[24,33,35,44,47],[7,11]],"2026-10-27":[[21,30,32,42,48],[3,6]],"2026-10-30":[[3,12,14,17,37],[3,12]],"2026-11-03":[[13,23,38,39,48],[5,8]],"2026-11-06":[[7,13,37,47,49],[7,11]],"2026-11-10":[[15,18,31,37,41],[1,5]],"2026-11-13":[[16,27,32,41,45],[2,12]],"2026-11-17":[[35,37,38,46,48],[1,2]],"2026-11-20":[[8,21,24,36,49],[1,8]],"2026-11-24":[[3,5,37,44,49],[5,6]],"2026-11-27":[[12,17,26,34,38],[5,9]],"2026-12-01":[[10,14,15,17,23],[8,12]]};
+  const results={};
+  for(const [f,[n,s]] of Object.entries(HIST)) results[f]={numeros:n,estrellas:s,premio:0};
+  let meta=null;
+  const CATS={"5+2":"1ª","5+1":"2ª","5+0":"3ª","4+2":"4ª","4+1":"5ª","3+2":"6ª","4+0":"7ª","2+2":"8ª","3+1":"9ª","3+0":"10ª","1+2":"11ª","2+1":"12ª","2+0":"13ª"};
+  const eur=v=>v.toLocaleString("es-ES",{style:"currency",currency:"EUR"});
+  const $=id=>document.getElementById(id);
+  const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const DIAS=["dom","lun","mar","mié","jue","vie","sáb"], DIASL=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+  const MESES=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+  const MESESL=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+  const two=n=>String(n).padStart(2,"0");
+  const hoyMadrid=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Madrid",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+  const parse=d=>{const [y,m,dd]=d.split("-").map(Number);return new Date(Date.UTC(y,m-1,dd))};
+  const fmt=dt=>dt.toISOString().slice(0,10);
+  const addD=(d,n)=>fmt(new Date(parse(d).getTime()+n*864e5));
+  const nice=d=>{const x=parse(d);return `${DIAS[x.getUTCDay()]} ${x.getUTCDate()} ${MESES[x.getUTCMonth()]}`};
+  const niceL=d=>{const x=parse(d);return `${x.getUTCDate()} de ${MESESL[x.getUTCMonth()]} de ${x.getUTCFullYear()}`};
+  function sorteos(desde,hasta){const out=[];let d=parse(desde);const e=parse(hasta);while(d<=e){const w=d.getUTCDay();if(w===2||w===5)out.push(fmt(d));d=new Date(d.getTime()+864e5)}return out}
+  const weekKey=d=>{const x=parse(d);return addD(d,-((x.getUTCDay()+6)%7))};
+  function aciertos(r){const n=r.numeros.filter(v=>CFG.numeros.includes(+v)).length,s=r.estrellas.filter(v=>CFG.estrellas.includes(+v)).length;return{n,s,key:`${n}+${s}`,premiado:!!CATS[`${n}+${s}`]}}
+
+  // anillo de estrellas y combinación
+  const st=(cx,cy,R,r)=>Array.from({length:10},(_,i)=>{const a=i*Math.PI/5,q=i%2?r:R;return `${(cx+q*Math.sin(a)).toFixed(1)},${(cy-q*Math.cos(a)).toFixed(1)}`}).join(" ");
+  $("ringg").innerHTML=Array.from({length:12},(_,k)=>{const a=k*Math.PI/6;return `<polygon points="${st(100+70*Math.sin(a),100-70*Math.cos(a),9,3.6)}"/>`}).join("");
+  $("combo").innerHTML=CFG.numeros.map(n=>`<div class="ball">${two(n)}</div>`).join("")+`<div class="gap"></div>`+CFG.estrellas.map(n=>`<div class="star">${two(n)}</div>`).join("");
+
+  let filtro="all", serieG=[], projG=[];
+  $("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;filtro=b.dataset.f;[...$("tabs").children].forEach(x=>x.classList.toggle("on",x===b));render()});
+
+  function render(){
+    const hoy=hoyMadrid(), aport=CFG.socios*CFG.aportacion, inicial=CFG.saldoPrevio+aport;
+    let saldo=inicial,gastado=0,premios=0,jugados=0,premiados=0,pendientes=0,sinFondos=0,pendImp=0;
+    const filas=[], serie=[{d:CFG.inicio,v:saldo}];
+    for(const f of sorteos(CFG.primerSorteo,hoy)){
+      if(saldo+1e-9<CFG.coste){sinFondos++;filas.push({f,tipo:"nofondos"});continue}
+      saldo-=CFG.coste;gastado+=CFG.coste;jugados++;
+      const r=results[f];let premio=0,info=null,estado="pend";
+      if(r&&Array.isArray(r.numeros)&&r.numeros.length===5){
+        info=aciertos(r);
+        if(info.premiado){premiados++;if(typeof r.premio==="number"&&r.premio>0){premio=r.premio;estado="win"}else{estado="winpend";pendImp++}}
+        else estado="ok";
+      }else pendientes++;
+      saldo+=premio;premios+=premio;
+      filas.push({f,tipo:"sorteo",r,info,premio,estado,saldo});serie.push({d:f,v:saldo});
+    }
+    const proj=[];let s2=saldo,ultimo=null,rest=0;
+    for(const f of sorteos(addD(hoy,1),"2029-12-31")){if(s2+1e-9<CFG.coste)break;s2-=CFG.coste;rest++;ultimo=f;proj.push({d:f,v:s2})}
+    const prox=sorteos(addD(hoy,0),addD(hoy,7))[0];
+
+    // hero
+    $("saldo").textContent=eur(saldo);
+    $("persocio").textContent=`${eur(saldo/CFG.socios)} por socio`;
+    const pct=Math.max(0,Math.min(100,saldo/inicial*100));
+    requestAnimationFrame(()=>{$("fill").style.width=pct.toFixed(1)+"%"});
+    $("mleft").textContent=`Queda el ${Math.round(pct)} % del bote`;
+    $("mright").textContent=ultimo?`Llega al ${nice(ultimo)} ${parse(ultimo).getUTCFullYear()}`:"Sin saldo";
+
+    // próximo sorteo
+    if(prox){const x=parse(prox);const cuando=prox===hoy?"Hoy":(prox===addD(hoy,1)?"Mañana":`El ${DIASL[x.getUTCDay()]}`);
+      $("next").innerHTML=`<div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#5a3500" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div><div><b>${cuando} hay sorteo · ${x.getUTCDate()} de ${MESESL[x.getUTCMonth()]}</b><span>Jugamos nuestra combinación de siempre por 2,50 €</span></div>`}
+
+    const al=$("alert");
+    if(sinFondos>0){al.style.display="block";al.textContent=`El bote se ha agotado: ${sinFondos} sorteo(s) sin jugar. Toca hacer una nueva aportación.`}
+    else if(rest<=4){al.style.display="block";al.textContent=`Atención: solo queda dinero para ${rest} sorteo(s) más. Toca pedir una nueva aportación.`}
+    else al.style.display="none";
+
+    $("stats").innerHTML=[
+      ["Gastado",`−${eur(gastado)}`,"r",`${jugados} sorteos jugados`],
+      ["Premios",eur(premios),premios>0?"g":"",premiados?`${premiados} sorteo(s) con premio`:"De momento, ninguno"],
+      ["Sorteos que quedan",String(rest),"",`unas ${Math.floor(rest/2)} semanas`],
+      ["Mejor resultado",(()=>{let b=null;for(const x of filas){if(!x.info)continue;const sc=x.info.n*10+x.info.s;if(!b||sc>b.sc)b={sc,k:x.info.key,f:x.f}}return b?b.k:"—"})(),"",(()=>{let b=null;for(const x of filas){if(!x.info)continue;const sc=x.info.n*10+x.info.s;if(!b||sc>b.sc)b={sc,f:x.f}}return b?`números + estrellas · ${nice(b.f)}`:""})()]
+    ].map(([l,v,c,n])=>`<div class="stat"><div class="l">${l}</div><div class="v num ${c}">${esc(v)}</div><div class="n">${esc(n)}</div></div>`).join("");
+
+    $("acc").innerHTML=`
+      <tr><td>Saldo que había (23 jul)</td><td class="num pos">+${eur(CFG.saldoPrevio)}</td></tr>
+      <tr><td>Aportaciones · ${CFG.socios} × ${eur(CFG.aportacion)}</td><td class="num pos">+${eur(aport)}</td></tr>
+      <tr><td>Premios cobrados</td><td class="num pos">+${eur(premios)}</td></tr>
+      <tr><td>Apuestas · ${jugados} × ${eur(CFG.coste)}</td><td class="num neg">−${eur(gastado)}</td></tr>
+      <tr class="tot"><td>Bote actual</td><td class="num">${eur(saldo)}</td></tr>`;
+    const ult=meta&&typeof meta.ultimaComprobacion==="string"?meta.ultimaComprobacion.slice(0,10):"2026-12-02";
+    const lastRes=Object.keys(results).sort().pop();
+    $("status").textContent=`Resultados comprobados hasta el ${niceL(lastRes)} · última revisión ${nice(ult)}.`+(pendientes?` ${pendientes} sorteo(s) pendientes de comprobar.`:"")+(pendImp?` ${pendImp} premio(s) a la espera del importe oficial.`:"");
+
+    // lista
+    const rows=filas.slice().reverse().filter(x=>filtro==="win"?(x.estado==="win"||x.estado==="winpend"):filtro==="pend"?(x.estado==="pend"||x.estado==="winpend"):true);
+    let wk=null;const out=[];
+    for(const x of rows){
+      const k=weekKey(x.f);
+      if(k!==wk){wk=k;out.push(`<div class="week">Semana del ${nice(k)} al ${nice(addD(k,6))}</div>`)}
+      const dt=parse(x.f);
+      const dateH=`<div class="date"><div class="d">${dt.getUTCDate()}</div><div class="w">${DIAS[dt.getUTCDay()]} · ${MESES[dt.getUTCMonth()]}</div></div>`;
+      if(x.tipo==="nofondos"){out.push(`<div class="draw">${dateH}<div class="neg">No se jugó: sin saldo</div><div></div></div>`);continue}
+      let mid=`<div class="res"><span class="pend">Pendiente de comprobar</span></div>`;
+      if(x.info){
+        const balls=x.r.numeros.map(n=>`<span class="${CFG.numeros.includes(+n)?"hit":""}">${esc(n)}</span>`).join("")+x.r.estrellas.map(n=>`<span class="s ${CFG.estrellas.includes(+n)?"hit":""}">${esc(n)}</span>`).join("");
+        let txt=x.info.premiado?`<span class="win">¡Premio! ${esc(x.info.key)} · ${CATS[x.info.key]} categoría</span>`:(x.info.n||x.info.s?`Aciertos: ${x.info.n} número${x.info.n===1?"":"s"} y ${x.info.s} estrella${x.info.s===1?"":"s"}`:"Sin aciertos");
+        if(x.estado==="winpend")txt+=` · <span class="pend">importe pendiente</span>`;
+        mid=`<div class="mini">${balls}</div><div class="res">${txt}</div>`;
+      }
+      out.push(`<div class="draw">${dateH}<div>${mid}</div><div class="money num">${x.premio>0?`<div class="pos">+${eur(x.premio)}</div>`:""}<div class="neg">−${eur(CFG.coste)}</div><div class="s">${eur(x.saldo)}</div></div></div>`);
+    }
+    $("list").innerHTML=out.join("")||`<div class="empty">${filtro==="win"?"Todavía no ha tocado nada. ¡El próximo puede ser el bueno!":"No hay sorteos pendientes de comprobar."}</div>`;
+    $("start").style.display=filtro==="all"?"flex":"none";
+    $("start").innerHTML=`<span>23 jul · Saldo previo + aportaciones</span><span class="num pos">+${eur(inicial)}</span>`;
+
+    serieG=serie;projG=proj;draw();
+  }
+
+  const svg=$("chart");
+  function draw(){
+    const serie=serieG,proj=projG;if(!serie.length)return;
+    const W=svg.clientWidth||600,H=svg.clientHeight||210,narrow=W<420;
+    const pl=narrow?34:44,pr=10,pt=18,pb=24;
+    const all=serie.concat(proj);
+    const t0=parse(all[0].d).getTime(),t1=parse(all[all.length-1].d).getTime();
+    const vmax=Math.max(...all.map(p=>p.v))*1.12;
+    const x=d=>pl+(parse(d).getTime()-t0)/(t1-t0||1)*(W-pl-pr), y=v=>pt+(1-v/vmax)*(H-pt-pb);
+    const path=p=>p.map((q,i)=>`${i?"L":"M"}${x(q.d).toFixed(1)},${y(q.v).toFixed(1)}`).join("");
+    let g="";const step=vmax>200?(narrow?100:50):25;
+    for(let v=0;v<=vmax;v+=step)g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${pl-6}" y="${y(v)+4}" text-anchor="end">${v}€</text>`;
+    let d=parse(all[0].d);d=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,1));const end=parse(all[all.length-1].d);const ms=[];
+    while(d<=end){ms.push(fmt(d));d=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,1))}
+    const every=Math.ceil(ms.length/(narrow?5:9));
+    ms.forEach((m,k)=>{if(k%every)return;const dd=parse(m);g+=`<text x="${x(m)}" y="${H-6}" text-anchor="middle">${MESES[dd.getUTCMonth()]}</text>`});
+    const last=serie[serie.length-1];
+    const area=path(serie)+`L${x(last.d).toFixed(1)},${y(0)}L${x(serie[0].d).toFixed(1)},${y(0)}Z`;
+    const lx=x(last.d),anchor=lx>W*0.7?"end":"start",dx=anchor==="end"?-10:10;
+    svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+    svg.innerHTML=`<defs><linearGradient id="ar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3c6fe6" stop-opacity=".35"/><stop offset="1" stop-color="#3c6fe6" stop-opacity="0"/></linearGradient></defs>${g}
+      <path d="${area}" fill="url(#ar)"/>
+      ${proj.length?`<path d="${path([last].concat(proj))}" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="4 5"/>`:""}
+      <path d="${path(serie)}" fill="none" stroke="#3c6fe6" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="${lx}" cy="${y(last.v)}" r="6" fill="#f5b72e" stroke="#fff" stroke-width="2"/>
+      <text x="${lx+dx}" y="${y(last.v)-10}" text-anchor="${anchor}" style="fill:var(--ink);font-weight:700;font-size:13px">${eur(last.v)}</text>`;
+  }
+  const ro=new ResizeObserver(draw);ro.observe($("fig"));
+
+  render();
+
+  fetch("data.json?v="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{
+    if(!j||typeof j!=="object")return;
+    const s=j.sorteos||{};
+    for(const [f,v] of Object.entries(s)){
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(f)||!v)continue;
+      if(Array.isArray(v.numeros)&&Array.isArray(v.estrellas))results[f]={numeros:v.numeros.map(Number),estrellas:v.estrellas.map(Number),premio:typeof v.premio==="number"?v.premio:0};
+    }
+    meta={ultimaComprobacion:j.ultimaComprobacion};
+    render();
+  }).catch(()=>{});
+  const tick=setInterval(render,60*60*1000);
+}
+</script>
+</body>
+</html>
