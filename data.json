@@ -1,6 +1,6 @@
 {
- "ultimaComprobacion": "2026-12-23",
- "ultimoSorteoComprobado": "2026-12-22",
+ "ultimaComprobacion": "2026-12-26",
+ "ultimoSorteoComprobado": "2026-12-25",
  "sorteos": {
   "2026-07-24": {
    "numeros": [
@@ -620,8 +620,21 @@
     6
    ],
    "premio": 3.82,
-   "categoria": "2+0",
-   "premioProvisional": true
+   "categoria": "2+0"
+  },
+  "2026-12-25": {
+   "numeros": [
+    7,
+    16,
+    27,
+    39,
+    41
+   ],
+   "estrellas": [
+    1,
+    3
+   ],
+   "premio": 0
   }
  }
 }
